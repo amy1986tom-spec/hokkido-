@@ -352,11 +352,30 @@ html:not(.js) #geo-dock,html:not(.js) #geo-card{display:none!important}
 .dep-b b{font-size:15.5px!important}
 #pall .card>div[style*="font-size:14px"]{font-size:15.5px!important;line-height:1.65!important;margin:8px 0!important}
 
+
+/* Location-Based Shopping Reminder Modal Pop-up & Floating Pill */
+.geo-modal{position:fixed;inset:0;z-index:48;background:rgba(62,58,57,.58);display:none;align-items:flex-end;justify-content:center;padding:0}
+.geo-modal.open{display:flex}
+.geo-sheet{width:100%;max-width:600px;max-height:88dvh;background:#FFF3D6;border-top:3px solid var(--ink);border-radius:26px 26px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.26);display:flex;flex-direction:column;overflow:hidden;animation:slide .24s both}
+.geo-sheet.all-done{background:#EAF6E3}
+@media (min-width:640px){.geo-modal{align-items:center;padding:16px}.geo-sheet{max-height:85vh;border:3px solid var(--ink);border-radius:26px;box-shadow:0 12px 36px rgba(0,0,0,.28)}}
+.geo-mbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px;background:var(--paper);border-bottom:3px solid var(--ink)}
+.geo-mtitle{font-size:15px;font-weight:bold;display:flex;align-items:center;gap:6px}
+.geo-mclose{font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;padding:4px 13px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.geo-mclose:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.geo-mbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.geo-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;font:inherit;font-size:14px;font-weight:bold;color:var(--ink);background:var(--coral);border:3px solid var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:none;align-items:center;gap:6px;max-width:calc(100vw - 28px)}
+.geo-fab.show{display:inline-flex;animation:pop .3s both}
+.geo-fab.done{background:var(--green)}
+.geo-fab:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+html:not(.js) #geo-modal,html:not(.js) #geo-fab{display:none!important}
+@media print{#geo-modal,#geo-fab{display:none!important}}
+
 </style>
 <script>document.documentElement.classList.add('js');if('scrollRestoration'in history)history.scrollRestoration='manual';if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}window.scrollTo(0,0);</script>
 </head>
 <body>
-<nav><a href="#top">首頁</a><a href="#geo-dock" style="background:var(--coral)">📍附近必買</a><a href="#flight">航班</a><a href="#plan">行程</a><a href="#weather">天氣</a><a href="#hotel">住宿</a><a href="#shop">購物</a><a href="#tools">工具</a></nav>
+<nav><a href="#top">首頁</a><a href="#geo-dock" id="nav-geo" style="background:var(--coral)">📍附近必買</a><a href="#flight">航班</a><a href="#plan">行程</a><a href="#weather">天氣</a><a href="#hotel">住宿</a><a href="#shop">購物</a><a href="#tools">工具</a></nav>
 <main id="top">
 <div class="card hero"><svg viewBox="0 0 400 250" role="img" aria-label="北海道冬旅插畫：札幌電視塔、小樽運河煤油燈、登別小鬼、泡湯猴子、雪人、企鵝、孤獨的聖誕樹與飛機">
 <rect width="400" height="250" fill="#A8D3E6"/>
@@ -395,7 +414,7 @@ html:not(.js) #geo-dock,html:not(.js) #geo-card{display:none!important}
 <div class="t"><div class="sub">台北 ✈ 新千歲</div><h1>札幌・登別 七日遊</h1><div>12/16（三）– 12/22（二）</div><div class="count" id="count">…</div></div>
 </div>
 
-<div class="card geo-dock" id="geo-dock"><div class="geo-top"><button type="button" class="geo-btn" id="geo-scan">📍 偵測附近要買什麼</button><button type="button" class="geo-mini" id="geo-sim-btn" aria-pressed="false">🧪 模擬到點</button><span class="sw-bd" id="sw-badge">⏳ 離線準備中</span></div><div class="geo-bar2"><label class="geo-auto"><input type="checkbox" id="geo-auto-cb"><span>開網頁時自動定位提醒</span></label><span class="sub" style="margin:0">✈️ GPS 離線也能定位</span></div><div class="geo-st" id="geo-st">點上方「偵測附近要買什麼」，抵達北海道各採買點時會自動跳出威＆啤尚未買齊的清單（點「🧪 模擬到點」可在台灣先試玩）。</div><div class="geo-sim" id="geo-sim" aria-label="模擬抵達北海道各採買點"></div></div><div class="geo-card" id="geo-card" aria-live="polite"></div>
+<div class="card geo-dock" id="geo-dock"><div class="geo-top"><button type="button" class="geo-btn" id="geo-scan">📍 偵測附近要買什麼</button><button type="button" class="geo-mini" id="geo-sim-btn" aria-pressed="false">🧪 模擬到點</button><span class="sw-bd" id="sw-badge">⏳ 離線準備中</span></div><div class="geo-bar2"><label class="geo-auto"><input type="checkbox" id="geo-auto-cb"><span>開網頁時自動定位提醒</span></label><span class="sub" style="margin:0">✈️ GPS 離線也能定位</span></div><div class="geo-st" id="geo-st">點上方「偵測附近要買什麼」，抵達北海道各採買點時會自動跳出威＆啤尚未買齊的清單（點「🧪 模擬到點」可在台灣先試玩）。</div><div class="geo-sim" id="geo-sim" aria-label="模擬抵達北海道各採買點"></div></div><div class="geo-modal" id="geo-modal" role="dialog" aria-modal="true" aria-labelledby="geo-mtitle" aria-live="polite"><div class="geo-sheet" id="geo-sheet"><div class="geo-mbar"><div class="geo-mtitle" id="geo-mtitle">📍 附近必買提醒</div><button type="button" class="geo-mclose" id="geo-mclose">收合 ✕</button></div><div class="geo-mbody" id="geo-card"></div></div></div><button type="button" class="geo-fab" id="geo-fab"></button>
 
 <section id="flight"><h2>✈ 航班</h2><div class="card fc" style="background:#FBD3CF"><svg class="bgp" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="22" cy="64" rx="18" ry="9" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><ellipse cx="96" cy="14" rx="14" ry="7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><g class="fl"><path d="M54 46L38 68H66L82 46Z" fill="#F7B9B5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M24 38L12 14H34L44 38Z" fill="#E4332F" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="34" width="92" height="20" rx="10" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><circle cx="76" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="64" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="52" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="92" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/></g></svg><span class="pill" style="background:var(--yellow)">去程</span><div class="sub" style="margin-top:6px">泰國亞洲航空 Thai AirAsia</div><div class="no">FD242</div><div class="sub">12/16（三）桃園 T1 → 新千歲</div><div class="tm2"><div><b>07:15</b><small>台北 TPE</small></div><span class="ar">────✈────</span><div><b>12:00</b><small>新千歲 CTS</small></div></div><div class="fp"><div class="fph"><span>📡 航班動態</span><span class="bd">尚未取得即時狀態</span><a class="b2l" href="https://www.google.com/search?q=FD242+flight+status" target="_blank" rel="noopener">🔄 查即時狀態</a></div><div class="fg"><div class="ft">預計起降（當地時間）<b>07:15 → 12:00</b></div><div class="ft">登機門（當天公布）<input class="gi" data-k="fd242" placeholder="當天填入" maxlength="8" aria-label="登機門"></div><div class="ft">預估登機時間<b>約 06:35–06:45</b><input class="gi" data-k="fd242t" placeholder="實際時間" maxlength="8" aria-label="登機時間"></div><div class="ft">訂位代號（PNR）<input class="gi" data-k="fd242_pnr" placeholder="例：ABC123" maxlength="16" aria-label="FD242 訂位代號"></div><div class="ft">已購託運行李額度<input class="gi" data-k="fd242_bag" placeholder="例：20kg／25kg" maxlength="20" aria-label="FD242 託運行李額度"></div><div class="ft">航程<b>表定約 3 小時 45 分</b></div></div><p class="sub" style="margin:8px 0 0">🧳 廉航隨身行李常見限 <b>7 kg</b>；行動電源每人限 2 個、<b>不可託運</b>，且<b>機上全程禁用、禁充電、禁放頭頂置物櫃</b>（須隨身放座位前袋並有清楚 Wh 標示）。</p><p class="sub" style="margin:4px 0 0">登機門與登機時間要當天才公布，網頁無法自動抓即時資料，請按「查即時狀態」，看到後填在欄位（只存在這支手機）。預估登機時間是依一般約起飛前 30–40 分鐘推算，實際以登機證為準。</p></div><div class="sub" style="margin-top:6px">時間為當地時間</div></div><div class="card fc" style="background:#F0DCEA"><svg class="bgp" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="22" cy="64" rx="18" ry="9" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><ellipse cx="96" cy="14" rx="14" ry="7" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><g class="fl"><path d="M54 46L38 68H66L82 46Z" fill="#E8B9D4" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M24 38L12 14H34L44 38Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="22" r="3.2" fill="#E8A5CC" stroke="#3E3A39" stroke-width="1.5"/><circle cx="29" cy="26" r="3.2" fill="#E8A5CC" stroke="#3E3A39" stroke-width="1.5"/><circle cx="27" cy="32" r="3.2" fill="#E8A5CC" stroke="#3E3A39" stroke-width="1.5"/><circle cx="21" cy="32" r="3.2" fill="#E8A5CC" stroke="#3E3A39" stroke-width="1.5"/><circle cx="19" cy="26" r="3.2" fill="#E8A5CC" stroke="#3E3A39" stroke-width="1.5"/><rect x="14" y="34" width="92" height="20" rx="10" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/><circle cx="76" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="64" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="52" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><circle cx="92" cy="44" r="3" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/></g></svg><span class="pill" style="background:var(--sky)">回程</span><div class="sub" style="margin-top:6px">中華航空 China Airlines</div><div class="no">CI131</div><div class="sub">12/22（二）新千歲 → 桃園 T2</div><div class="tm2"><div><b>14:40</b><small>新千歲 CTS</small></div><span class="ar">────✈────</span><div><b>18:15</b><small>台北 TPE</small></div></div><div class="fp"><div class="fph"><span>📡 航班動態</span><span class="bd">尚未取得即時狀態</span><a class="b2l" href="https://www.google.com/search?q=CI131+flight+status" target="_blank" rel="noopener">🔄 查即時狀態</a></div><div class="fg"><div class="ft">預計起降（當地時間）<b>14:40 → 18:15</b></div><div class="ft">登機門（當天公布）<input class="gi" data-k="ci131" placeholder="當天填入" maxlength="8" aria-label="登機門"></div><div class="ft">預估登機時間<b>約 14:00–14:10</b><input class="gi" data-k="ci131t" placeholder="實際時間" maxlength="8" aria-label="登機時間"></div><div class="ft">訂位代號（PNR）<input class="gi" data-k="ci131_pnr" placeholder="例：ABC123" maxlength="16" aria-label="CI131 訂位代號"></div><div class="ft" style="grid-column:1/-1">航廈<b>新千歲國際線航廈 → 桃園 T2</b></div></div><p class="sub" style="margin:8px 0 0">🧳 行動電源每人限 2 個、<b>不可託運</b>，且<b>機上全程禁用、禁充電、禁放頭頂置物櫃</b>（須放座位前袋並標示 Wh）；伴手禮的果凍、布丁、醬料與酒類請放託運。</p><p class="sub" style="margin:8px 0 0;background:#E6F2FA;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;opacity:1">💼 <b>商務艙專屬權益提醒（CI131）：</b>報到可走 <b>SkyPriority 優先櫃檯</b>；託運行李額度充裕（通常 <b>2 件各 32 kg</b>，確切依票面）；過安檢出境後可使用國際線 4F <b>Royal Lounge</b>（另 2026/12/11 同層近 66 號口新開幕 <b>PLAZA PREMIUM LOUNGE</b>，供應現點湯咖哩＆霜淇淋，報到時可確認使用資格或持 Priority Pass／配合信用卡入場；國內線吃拉麵記得留點胃口給貴賓室與機上正餐）。</p><p class="sub" style="margin:8px 0 0;background:#FFF3D6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;opacity:1">⚡ <b>機上必做提醒：</b>登機入座或發餐時，記得向華航空服員索取「<b>寶可夢貼紙</b>」！</p><p class="sub" style="margin:8px 0 0;background:#FFF3D6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;opacity:1">🍱 <b>回程機上餐（CI131・商務艙，2026Q4 菜單已確認）：</b>選<b>日本料理</b>——雞肉鹽麴燒、白飯、味噌湯，機上覆熱後最穩。⚠️ 回程沒有燈燈庵，不用再等它。e-Menu 可預選的話先選日式，最晚 12/21 前選好；沒預選上機直接說要日式。配酒：黃櫻吟釀清酒或梅酒沙瓦；特調問空服員要回程限定的<b>紫雲漫旅</b>（黑醋栗＋凍頂烏龍）。迎賓飲料是果汁／水，沒有香檳，想喝香檳起飛後再點。</p><p class="sub" style="margin:4px 0 0">登機門與登機時間要當天才公布，網頁無法自動抓即時資料，請按「查即時狀態」，看到後填在欄位（只存在這支手機）。預估登機時間是依一般約起飛前 30–40 分鐘推算，實際以登機證為準。</p></div><div class="sub" style="margin-top:6px">時間為當地時間</div><details class="dt"><summary>🚌 12/22 飯店 → 新千歲機場（12/11 起薄野直達新班表）</summary><div style="overflow-x:auto"><table class="tt"><tr><th>薄野始發</th><th>表定抵達（約62分）</th><th>離 14:40 起飛</th><th>節奏</th></tr><tr><td>07:00</td><td>08:02</td><td>6 小時 38 分</td><td>極早起逛到飽</td></tr><tr><td>07:30</td><td>08:32</td><td>6 小時 08 分</td><td>充裕偏早</td></tr><tr><td>08:00</td><td>09:02</td><td>5 小時 38 分</td><td>大雪緩衝＋狂買</td></tr><tr><td><b>08:30</b></td><td><b>09:32</b></td><td><b>5 小時 08 分</b></td><td><b>最推薦・最從容</b></td></tr><tr><td><b>09:00</b></td><td><b>10:02</b></td><td><b>4 小時 38 分</b></td><td><b>多睡半小時首選</b></td></tr><tr><td>09:30</td><td>10:32</td><td>4 小時 08 分</td><td>市區已買齊適用</td></tr><tr><td>10:00</td><td>11:02</td><td>3 小時 38 分</td><td>雪況延誤較緊</td></tr></table></div><p class="sub"><b>站牌位置：</b>すすきの（南4西3），地下鐵薄野站 1 號出口旁（國道 36 號沿線、すしざんまい前），與 Sapporo Stream Hotel 只隔一條大馬路，步行 1–2 分鐘（⚠️ 與機場回市區下車的「南3条すすきの」不同站牌）。 <a href="https://www.google.com/maps/search/?api=1&amp;query=%E3%81%99%E3%81%99%E3%81%8D%E3%81%AE+%E5%8D%974%E8%A5%BF3+%E3%81%99%E3%81%97%E3%81%96%E3%82%93%E3%81%BE%E3%81%84" target="_blank" rel="noopener" style="color:inherit">📍 地圖</a></p><p class="sub"><b>路線與票價：</b>2026/12/11 起新開「すすきの発 空港ダイレクト」（不繞市區飯店，中途僅停輪厚／惠庭上車、南千歲站下車，上午共 11 班：05:20、06:00、06:30、07:00–10:00 每半小時一班、10:30）。免預約現場排隊，單程 1,500 日圓（優先準備感應信用卡或現金，IC 卡／PayPay 依客運業者規定不同），請在「国際線ターミナル」下車。</p><p class="sub"><b>備案與提醒：</b>錯過直達車可在同一站牌改搭「札幌駅前・すすきの」系統（約每 10 分鐘一班，車程約 68 分）。冬季易受積雪塞車延誤，建議提早 10–15 分排隊並優先搭 08:30 或 09:00 班次。</p></details><details class="dt"><summary>🛍 新千歲機場必買＆2026/12 現況（回程）</summary><div class="cts-alert" style="margin-top:8px"><b>🚨 2026/12 機場最新現況：</b><ul><li><b>連絡施設 3F 改修封閉中（2026/9/2–2027/6）：</b>國內線↔國際線請<b>統一走 2F 電動步道</b>！Royce' 巧克力世界與北海道牛乳カステラ仍可從<b>國內線 3F 端</b>進出（逛完須下回 2F 走回國際線）。</li><li><b>已閉館：</b>哆啦A夢樂園（2025/7）、Hello Kitty Happy Flight（2026/8）均已熄燈。</li><li><b>🆕 12/20 剛開幕：</b>大丸排隊王 <b>BLUE POND</b> 進駐國內線 2F「北海道本舗総合土産店」（07:30–20:30），並開賣機場限定 6 入綜合禮盒！</li><li><b>🆕 12/11 剛開幕：</b>國際線管制區 4F 全新 <b>PLAZA PREMIUM LOUNGE</b>（近 66 號口・07:30–21:00，有現點湯咖哩＆霜淇淋）。</li></ul></div><div id="apList"></div><p class="sub"><b>動線：</b>血拼主戰場全在<b>國內線 2F</b>（甜點街、Calbee+、北海道本舗、產直市場、寶可夢商店）與 <b>3F 拉麵道場</b>；連絡施設 3F（靠國內線側）有 Royce' 與北海道牛乳カステラ；國際線管制區南側免稅店（近 70 號口）品項較少但可補買 SNOWS／白色戀人／ROYCE'。往返走 <b>2F 電動步道約 10–12 分</b>。國際線航廈 05:00–21:00，國內線 05:00–23:30。</p><p class="sub"><b>提醒：</b>生巧克力、起司蛋糕等保冷品最後再拿；肉類與魚肉加工品（如かま栄魚板）請現場吃完勿帶回台；2026/11 起日本實施免稅新制，<b>託運行李前務必先於國際線 3F 刷護照／VJW 完成海關確認</b>。</p><div style="margin-top:8px"><button type="button" class="b2" id="go-cts" style="background:var(--sky);margin:0">✈️ 查看 12/22 新千歲機場完整樓層圖＆必逛攻略 ↓</button></div></details><details class="dt"><summary>📞 華航北海道辦公室＆緊急聯絡</summary><ul class="pl" style="margin:8px 0 6px"><li><b>札幌分公司（札幌支店）：</b><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8C%97%E6%B5%B7%E9%81%93%E6%9C%AD%E5%B9%8C%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8C%971%E6%9D%A1%E8%A5%BF5-2-9+%E5%8C%97%E4%B8%80%E6%9D%A1%E4%B8%89%E4%BA%95%E3%83%93%E3%83%AB" target="_blank" rel="noopener">〒060-0001 北海道札幌市中央区北1条西5-2-9 北一条三井ビル 3階 📍</a><br><span class="sub">營業時間：週一～五 09:00–12:00、13:00–17:30（週六日及日本國定假日休；就在大通公園／紅磚舊廳旁）</span></li><li><b>日本全區客服專線（官方統一受理）：</b><a href="tel:+81367560251"><b>+81-3-6756-0251</b></a>（日本撥打 03-6756-0251；每日 09:00–17:30 JST；傳真 +81-11-232-5697）</li><li><b>台灣／全球客服專線：</b><a href="tel:+88624129000"><b>+886-2-412-9000</b></a>（每日 08:00–18:30 GMT+8，非營業時間自動轉全球客服提供中／英文服務）</li><li><b>新千歲機場國際線 3F 櫃檯／事務所：</b>〒066-0012 北海道千歳市美々 987-22；事務所電話 <a href="tel:+81123462083">0123-46-2083</a><span class="sub">（僅航班作業時段接聽，改票或大雪延誤請優先打上方客服或點官網線上改票）</span></li><li><b>信箱＆線上服務：</b>tyorrci@china-airlines.com ｜ <a href="https://www.china-airlines.com/tw/zh/prepare-for-the-fly/support/contact-us" target="_blank" rel="noopener">華航聯繫我們／AI 客服 ↗</a></li></ul><div class="cp-row"><button type="button" class="cp" data-t="〒060-0001 北海道札幌市中央区北1条西5-2-9 北一条三井ビル3階（チャイナエアライン札幌支店）">📋 複製札幌辦公室地址</button><button type="button" class="cp alt" data-t="華航日本客服 +81-3-6756-0251 / 台灣全球客服 +886-2-412-9000">📞 複製客服電話</button></div></details></div></section>
 
@@ -3158,6 +3177,11 @@ function rwxDraw(i){
   const autoCb=document.getElementById('geo-auto-cb');
   const stEl=document.getElementById('geo-st');
   const cardEl=document.getElementById('geo-card');
+  const modalEl=document.getElementById('geo-modal');
+  const sheetEl=document.getElementById('geo-sheet');
+  const mTitleEl=document.getElementById('geo-mtitle');
+  const mCloseBtn=document.getElementById('geo-mclose');
+  const fabEl=document.getElementById('geo-fab');
   if(!scanBtn||!cardEl)return;
 
   let curHits=[];       // [{spot, dist}]
@@ -3165,6 +3189,21 @@ function rwxDraw(i){
   let simSpotId=null;   // simulated spot id (if testing)
   let showBought=false;
   let lastScanTs=0;
+  let lastPopKey='';    // avoid repeatedly popping up the exact same spot on background refresh
+
+  function openGeoModal(){
+    if(!modalEl||!curHits.length)return;
+    modalEl.classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeGeoModal(){
+    if(!modalEl)return;
+    modalEl.classList.remove('open');
+    document.body.style.overflow='';
+  }
+  if(mCloseBtn)mCloseBtn.onclick=closeGeoModal;
+  if(modalEl)modalEl.addEventListener('click',e=>{if(e.target===modalEl)closeGeoModal()});
+  if(fabEl)fabEl.onclick=openGeoModal;
 
   // Build simulation chips
   if(simBox){
@@ -3176,15 +3215,15 @@ function rwxDraw(i){
       b.onclick=()=>{
         if(simSpotId===sp.id){
           simSpotId=null;curHits=[];actSpotId=null;
-          renderGeoCard();
+          renderGeoCard(false);
           stEl.textContent='已結束模擬；抵達北海道後點「偵測附近要買什麼」即可即時定位提醒。';
         }else{
           simSpotId=sp.id;
           curHits=[{spot:sp,dist:0,sim:true}];
           actSpotId=sp.id;
           showBought=false;
-          renderGeoCard();
-          stEl.textContent='🧪 模擬模式：假設你目前就在【'+sp.name+'】門口（點同按鈕或上方 × 可關閉模擬）。';
+          renderGeoCard(true);
+          stEl.textContent='🧪 模擬模式：假設你目前就在【'+sp.name+'】門口（點上方「收合」或背景即可關閉彈窗）。';
         }
         syncSimChips();
       };
@@ -3216,9 +3255,11 @@ function rwxDraw(i){
     };
   }
 
-  function renderGeoCard(){
+  function renderGeoCard(autoPop){
     if(!curHits.length){
-      cardEl.classList.remove('show','all-done');
+      closeGeoModal();
+      if(sheetEl)sheetEl.classList.remove('all-done');
+      if(fabEl){fabEl.classList.remove('show','done');fabEl.textContent='';}
       cardEl.innerHTML='';
       return;
     }
@@ -3230,8 +3271,13 @@ function rwxDraw(i){
     const doneCnt=all.length-left.length;
     const isAllDone=(all.length>0&&left.length===0);
 
-    cardEl.classList.add('show');
-    cardEl.classList.toggle('all-done',isAllDone);
+    if(sheetEl)sheetEl.classList.toggle('all-done',isAllDone);
+    if(mTitleEl)mTitleEl.textContent=active.sim?'🧪 模擬到點提醒':'📍 附近必買提醒';
+    if(fabEl){
+      fabEl.classList.add('show');
+      fabEl.classList.toggle('done',isAllDone);
+      fabEl.textContent=all.length===0?`${sp.ic} ${sp.name}`:(left.length?`${sp.ic} ${sp.name}・剩${left.length}項`:`${sp.ic} ${sp.name}・已買齊✓`);
+    }
     cardEl.innerHTML='';
 
     const hd=document.createElement('div');hd.className='geo-ch';
@@ -3239,11 +3285,7 @@ function rwxDraw(i){
     const distTxt=active.sim?'🧪 模擬到點':'距離約 '+fmtDist(active.dist);
     const cntTxt=all.length===0?'專屬景點提醒':(left.length?('未買 '+left.length+' 項'):'🎉 已全部買齊');
     titleWrap.innerHTML=`<div class="geo-ct">${sp.ic} 你在【${sp.name}】附近</div><div style="margin-top:4px"><span class="geo-dist">${distTxt}</span><span class="geo-cnt${left.length===0&&all.length>0?' done':''}">${cntTxt}</span></div>`;
-    const clsBtn=document.createElement('button');
-    clsBtn.type='button';clsBtn.className='x';clsBtn.textContent='×';
-    clsBtn.setAttribute('aria-label','關閉此地點提醒');
-    clsBtn.onclick=()=>{curHits=[];simSpotId=null;actSpotId=null;syncSimChips();renderGeoCard()};
-    hd.append(titleWrap,clsBtn);
+    hd.append(titleWrap);
     cardEl.append(hd);
 
     // If multiple nearby spots within radius, let user switch pills
@@ -3254,7 +3296,7 @@ function rwxDraw(i){
         const rem=allShopRows().filter(r=>!r.x.d&&h.spot.rx.test(r.x.t)).length;
         b.textContent=`${h.spot.ic} ${h.spot.name}（${fmtDist(h.dist)}・剩${rem}）`;
         b.setAttribute('aria-pressed',h.spot.id===actSpotId?'true':'false');
-        b.onclick=()=>{actSpotId=h.spot.id;showBought=false;renderGeoCard()};
+        b.onclick=()=>{actSpotId=h.spot.id;showBought=false;renderGeoCard(false)};
         tabs.append(b);
       });
       cardEl.append(tabs);
@@ -3280,25 +3322,26 @@ function rwxDraw(i){
     if(doneCnt>0){
       const tb=document.createElement('button');tb.type='button';
       tb.textContent=showBought?('🙈 只看未買（'+left.length+'）'):('👀 顯示已買（'+doneCnt+'）');
-      tb.onclick=()=>{showBought=!showBought;renderGeoCard()};
+      tb.onclick=()=>{showBought=!showBought;renderGeoCard(false)};
       acts.append(tb);
     }
     if(sp.extra==='zoo'){
       const zb=document.createElement('button');zb.type='button';zb.style.background='var(--sky)';
       zb.textContent='🐧 開啟旭山動物園100分攻略＆東門清單';
-      zb.onclick=()=>{if(window.AZG&&window.AZG.openModal)window.AZG.openModal()};
+      zb.onclick=()=>{closeGeoModal();if(window.AZG&&window.AZG.openModal)window.AZG.openModal()};
       acts.append(zb);
     }
     if(sp.extra==='cts'){
       const cb=document.createElement('button');cb.type='button';cb.style.background='var(--sky)';
       cb.textContent='✈️ 開啟新千歲樓層圖＆退稅步驟';
-      cb.onclick=()=>{const gc=document.getElementById('go-cts');if(gc)gc.click()};
+      cb.onclick=()=>{closeGeoModal();const gc=document.getElementById('go-cts');if(gc)gc.click()};
       acts.append(cb);
     }
     if(sp.extra==='coupons'){
       const cpb=document.createElement('button');cpb.type='button';cpb.style.background='var(--yellow)';
       cpb.textContent='🎟 折價券＆退稅速查';
       cpb.onclick=()=>{
+        closeGeoModal();
         const el=document.getElementById('coupons');
         if(el){const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}
       };
@@ -3307,11 +3350,14 @@ function rwxDraw(i){
     const sb=document.createElement('button');sb.type='button';
     sb.textContent='🛍 看完整購物清單';
     sb.onclick=()=>{
+      closeGeoModal();
       const d=document.getElementById('shop-all');if(d)d.open=true;
       const el=document.getElementById('shop');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
     };
     acts.append(sb);
     cardEl.append(acts);
+
+    if(autoPop)openGeoModal();
   }
 
   function scanNow(silent){
@@ -3339,13 +3385,16 @@ function rwxDraw(i){
         curHits=hits;
         actSpotId=hits[0].spot.id;
         showBought=false;
-        renderGeoCard();
+        const popKey=hits.map(h=>h.spot.id).join(',');
+        const shouldPop=(!silent)||(popKey!==lastPopKey);
+        lastPopKey=popKey;
+        renderGeoCard(shouldPop);
         const totalRem=allShopRows().filter(r=>!r.x.d&&hits[0].spot.rx.test(r.x.t)).length;
         stEl.textContent=`✅ ${tStr} 已定位（誤差 ±${acc}m）：偵測到 ${hits.length} 個附近採買點，最近【${hits[0].spot.name}】約 ${fmtDist(hits[0].dist)}（未買 ${totalRem} 項）。`;
       }else{
-        curHits=[];actSpotId=null;renderGeoCard();
+        curHits=[];actSpotId=null;lastPopKey='';renderGeoCard(false);
         const near=ranked[0];
-        stEl.textContent=`📍 ${tStr} 已定位：目前不在採買熱點內；距離最近的是【${near.spot.name}】約 ${fmtDist(near.dist)}（抵達北海道店家範圍內會自動跳出清單，也可點「🧪 模擬到點」先預覽）。`;
+        stEl.textContent=`📍 ${tStr} 已定位：目前不在採買熱點內；距離最近的是【${near.spot.name}】約 ${fmtDist(near.dist)}（抵達北海道店家範圍內會自動彈出清單，也可點「🧪 模擬到點」先預覽）。`;
       }
     },err=>{
       scanBtn.textContent='📍 偵測附近要買什麼';
@@ -3359,9 +3408,15 @@ function rwxDraw(i){
 
   scanBtn.onclick=()=>scanNow(false);
 
+  const navGeo=document.getElementById('nav-geo');
+  if(navGeo)navGeo.addEventListener('click',e=>{
+    if(curHits.length){e.preventDefault();openGeoModal();}
+  });
+
+
   // Hook for rs2() so checking items anywhere updates the open location card immediately
   window.refreshGeoBuy=function(){
-    if(curHits.length)renderGeoCard();
+    if(curHits.length)renderGeoCard(false);
   };
 
   // Auto-scan on page load & when returning from background (if user opted in)
